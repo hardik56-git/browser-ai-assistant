@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Demo Assistant</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <div class="ai-avatar">AI</div>
+        <div>
+          <h1>Demo AI Assistant</h1>
+          <span class="status">● Online</span>
+        </div>
+      </div>
+      <div class="info-badge">Built with HTML + JS</div>
+    </div>
+
+    <!-- How AI Works Panel -->
+    <div class="info-panel">
+      <p class="info-title">How this AI works</p>
+      <div class="steps-row">
+        <div class="step">
+          <span class="step-icon">1</span>
+          <span>You type input</span>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="step-icon">2</span>
+          <span>JS matches keywords</span>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="step-icon">3</span>
+          <span>Response selected</span>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="step-icon">4</span>
+          <span>Displayed to you</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div class="chat-area" id="chatArea">
+      <div class="message bot-message">
+        <div class="bubble">
+          👋 Hi! I'm a demo AI assistant. Ask me about:
+          <br/><br/>
+          • <b>Python</b> — what it is, why use it<br/>
+          • <b>HTML</b> — basics explained<br/>
+          • <b>CSS</b> — styling websites<br/>
+          • <b>JavaScript</b> — what it does<br/>
+          • <b>AI</b> — how AI really works<br/>
+          • <b>Flask</b> — Python web framework<br/>
+          • <b>Git</b> — version control<br/>
+          • <b>React</b> — frontend library<br/>
+          • Or just say <b>hello!</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thinking Indicator (hidden by default) -->
+    <div class="thinking" id="thinking">
+      <span></span><span></span><span></span>
+      <p>AI is processing...</p>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <input
+        type="text"
+        id="userInput"
+        placeholder="Ask something... (e.g. what is Python?)"
+        autocomplete="off"
+      />
+      <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+
+    <!-- Language Info -->
+    <div class="lang-info">
+      <span>Built using:</span>
+      <span class="tag">HTML</span>
+      <span class="tag">CSS</span>
+      <span class="tag">JavaScript</span>
+      <span class="tag">No framework</span>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
