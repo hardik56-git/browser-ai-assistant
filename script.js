@@ -1,9 +1,7 @@
-// =============================================
-// AI DEMO ASSISTANT - BRAIN (script.js)
-// Yeh rule-based AI hai — keyword matching use karta hai
-// =============================================
+const OLLAMA_API_URL = "https://api-inference.huggingface.co/models/gpt2";
+let USE_OLLAMA = false;
+const OLLAMA_MODEL = "llama3.2";
 
-// Knowledge base — yahi hai AI ki "memory"
 const knowledgeBase = [
   {
     keywords: ["hello", "hi", "hey", "namaste", "hii"],
@@ -56,24 +54,34 @@ const knowledgeBase = [
   {
     keywords: ["api", "rest api", "endpoint"],
     response: "🌐 <b>API</b> (Application Programming Interface) allows two apps to talk to each other.<br><br><b>Example:</b> Your frontend (HTML/JS) → calls API → gets data from server<br><br><b>REST API</b> is the most common style — uses HTTP methods:<br>• GET (fetch)<br>• POST (create)<br>• PUT (update)<br>• DELETE (remove)"
+  },
+  {
+    keywords: ["http", "https", "http vs https"],
+    response: "🔗 <b>HTTP</b> (HyperText Transfer Protocol) is how browsers talk to servers.<br><br><b>HTTP:</b> Data sent in plain text — unsafe for passwords<br><br><b>HTTPS:</b> HTTP + SSL/TLS encryption — secure!<br><br><b>Why HTTPS?</b> Prevents hackers from seeing your data. That's why browsers show 🔒 for HTTPS sites!"
+  },
+  {
+    keywords: ["ssl", "tls", "ssl certificate", "security"],
+    response: "🔒 <b>SSL/TLS</b> is the security layer that encrypts data sent over the internet.<br><br><b>How it works:</b><br>1. Server has SSL certificate<br>2. Browser verifies it<br>3. Both create encrypted connection<br><br><b>Visual cue:</b> 🔒 in browser bar = site has SSL!"
+  },
+  {
+    keywords: ["websocket", "websockets", "real time"],
+    response: "⚡ <b>WebSockets</b> enable real-time, two-way communication between client and server.<br><br><b>HTTP vs WebSocket:</b><br>• HTTP: Request → Response → Close<br>• WebSocket: Stays open for continuous chat<br><br><b>Uses:</b> Chat apps, live notifications, gaming, stock tickers!"
+  },
+  {
+    keywords: ["graphql", "graphql api"],
+    response: "📊 <b>GraphQL</b> is an API query language developed by Facebook.<br><br><b>vs REST:</b><br>REST: Multiple endpoints (/users, /posts)<br>GraphQL: One endpoint, ask for exactly what you need<br><br><b>Benefit:</b> No over-fetching or under-fetching of data!"
   }
 ];
 
-// Default response jab kuch match na ho
 const defaultResponses = [
   "Hmm, I don't have that in my knowledge base yet! Try asking about Python, HTML, CSS, JavaScript, AI, Flask, Git, React, SQL, or API.",
   "That's outside my demo scope! I'm a simple rule-based AI. Try: 'What is Python?' or 'How does AI work?' or 'Explain Git'.",
   "I couldn't find a match for that. Remember, I use keyword matching — try simpler terms like: python, html, css, js, flask, git, react, api"
 ];
 
-// =============================================
-// Core Functions
-// =============================================
-
 function getResponse(input) {
   const lower = input.toLowerCase().trim();
 
-  // Keyword matching — yahi AI ka logic hai
   for (let item of knowledgeBase) {
     for (let keyword of item.keywords) {
       if (lower.includes(keyword)) {
@@ -82,7 +90,6 @@ function getResponse(input) {
     }
   }
 
-  // Random default response
   return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
 }
 
@@ -92,42 +99,78 @@ function addMessage(text, sender) {
   const msgDiv = document.createElement("div");
   msgDiv.classList.add("message", sender === "user" ? "user-message" : "bot-message");
 
+  const contentDiv = document.createElement("div");
+  contentDiv.classList.add("message-content");
+
+  const avatar = document.createElement("div");
+  avatar.classList.add("message-avatar");
+
   const bubble = document.createElement("div");
   bubble.classList.add("bubble");
   bubble.innerHTML = text;
 
-  msgDiv.appendChild(bubble);
+  contentDiv.appendChild(avatar);
+  contentDiv.appendChild(bubble);
+  msgDiv.appendChild(contentDiv);
   chatArea.appendChild(msgDiv);
 
-  // Auto scroll to bottom
   chatArea.scrollTop = chatArea.scrollHeight;
 }
 
-function sendMessage() {
+async function sendMessage() {
   const input = document.getElementById("userInput");
   const thinking = document.getElementById("thinking");
   const userText = input.value.trim();
 
   if (!userText) return;
 
-  // Show user message
   addMessage(userText, "user");
   input.value = "";
 
-  // Show "thinking" animation
   thinking.classList.add("visible");
 
-  // Simulate AI processing delay (0.8 - 1.5 seconds)
   const delay = 800 + Math.random() * 700;
 
-  setTimeout(() => {
+  setTimeout(async () => {
     thinking.classList.remove("visible");
-    const response = getResponse(userText);
+    let response;
+    
+    if (USE_OLLAMA) {
+      try {
+        const res = await fetch(OLLAMA_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: OLLAMA_MODEL,
+            prompt: userText,
+            stream: false
+          })
+        });
+        const data = await res.json();
+        response = data.response;
+      } catch (err) {
+        response = "Ollama is not running. Please start Ollama and try again.";
+      }
+    } else {
+      response = getResponse(userText);
+    }
+    
     addMessage(response, "bot");
   }, delay);
 }
 
-// Enter key support
 document.getElementById("userInput").addEventListener("keypress", function(e) {
   if (e.key === "Enter") sendMessage();
 });
+
+document.getElementById("chatForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  sendMessage();
+});
+
+function toggleAI() {
+  USE_OLLAMA = !USE_OLLAMA;
+  const btn = document.getElementById("toggleMode");
+  btn.textContent = USE_OLLAMA ? "🤖 Ollama" : "⚡ Demo";
+  btn.classList.toggle("active", USE_OLLAMA);
+}
